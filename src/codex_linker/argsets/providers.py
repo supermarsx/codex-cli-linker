@@ -261,9 +261,9 @@ def add_provider_args(p):
     providers.add_argument(
         "-wa",
         "--wire-api",
-        default="chat",
-        choices=["chat", "responses"],
-        help="Provider wire protocol",
+        default="responses",
+        choices=["responses", "chat"],
+        help="Provider protocol (responses for current Codex; chat for older clients only)",
     )
     providers.add_argument(
         "-Hh",

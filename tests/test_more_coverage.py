@@ -181,7 +181,7 @@ def test_to_toml_wide_coverage():
                 "model_provider": "p",
                 "model_context_window": 128,
                 "model_max_output_tokens": 256,
-                "approval_policy": True,  # exercise bool branch
+                "disable_response_storage": True,  # exercise bool branch
             },
             "empty": {},
         },
@@ -190,7 +190,7 @@ def test_to_toml_wide_coverage():
     assert "tui" not in out
     assert "[model_providers.p]" in out and "api-version" in out and "empty" not in out
     assert "[model_providers.empty]" not in out
-    assert "[profiles.empty]" not in out and "approval_policy = True" in out
+    assert "[profiles.empty]" not in out and "disable_response_storage = true" in out
 
 
 def test_to_yaml_top_scalar():

@@ -148,11 +148,13 @@ def run_guided_pipeline(state: LinkerState, args) -> None:
     # 4) Wire API
     print()
     print(c(fmt("Wire protocol"), BOLD))
-    wi = prompt_choice("Wire API", ["chat", "responses", "Auto (use sensible default)"])
+    wi = prompt_choice(
+        "Wire API", ["chat (legacy client)", "responses", "Auto (responses)"]
+    )
     if wi < 2:
         args.wire_api = ["chat", "responses"][wi]
     else:
-        args.wire_api = "responses" if pid == "azure" else "chat"
+        args.wire_api = "responses"
 
     # 5) Query params (e.g., Azure api-version)
     print()

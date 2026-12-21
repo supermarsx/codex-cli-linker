@@ -151,7 +151,7 @@ def interactive_settings_editor(state: LinkerState, args) -> str:
                         "name": PROVIDER_LABELS.get(pid, pid.capitalize()),
                         "base_url": base,
                         "env_key": "",
-                        "wire_api": "chat",
+                        "wire_api": "responses",
                     }
                     args.provider_overrides = (
                         getattr(args, "provider_overrides", {}) or {}

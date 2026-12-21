@@ -4,7 +4,7 @@ Runs a small suite of checks to help users validate their setup:
  - Resolve the base URL (from CLI args, saved state, or auto-detect)
  - Probe base URL reachability (HTTP status)
  - Fetch available models from ``/models``
- - Exercise chat/completions endpoints with a tiny echo prompt
+ - Exercise the chosen protocol with a tiny echo prompt
  - Optionally probe feature support (tool_choice, response_format, reasoning)
  - Verify that config paths are writable
 
@@ -121,21 +121,29 @@ def run_doctor(
         or getattr(state, "model", None)
         or (models[0] if models else None)
     )
+    legacy = getattr(args, "wire_api", "chat") == "chat"
     if not models_success:
         chat_success, chat_detail = False, "Skipped (no models)"
     elif not model_for_chat:
-        chat_success, chat_detail = False, "No model available for chat completion"
-    else:
+        chat_success, chat_detail = False, "No model available"
+    elif legacy:
         chat_success, chat_detail = _probe_chat_echo(
             base_url, model_for_chat, headers, timeout
         )
-    checks.append(CheckResult("Chat completion echo", chat_success, chat_detail))
+    else:
+        chat_success, chat_detail = _probe_responses_echo(
+            base_url, model_for_chat, headers, timeout
+        )
+    label = "Chat completion echo" if legacy else "Responses API echo"
+    checks.append(CheckResult(label, chat_success, chat_detail))
 
     # Track optional capabilities we discover so the CLI can suggest matching flags.
     feature_suggestions: List[str] = []
     feature_status: Optional[Dict[str, bool]] = None
     if getattr(args, "doctor_detect_features", False):
-        if chat_success:
+        if not legacy:
+            info("Optional feature probes are not implemented for the Responses API.")
+        elif chat_success:
             feature_check, feature_status, feature_suggestions = _probe_feature_support(
                 base_url, model_for_chat, headers, timeout
             )
@@ -218,6 +226,42 @@ def _probe_models(
     return False, [], error or "Unexpected response"
 
 
+def _probe_responses_echo(
+    base_url: str,
+    model_id: str,
+    headers: Dict[str, str],
+    timeout: float,
+) -> Tuple[bool, str]:
+    """Require a textual Responses API result; never fall back to legacy chat."""
+    url = base_url.rstrip("/") + "/responses"
+    payload = {
+        "model": model_id,
+        "input": _DOCTOR_PROMPT,
+        "max_output_tokens": 64,
+        "stream": False,
+        "store": False,
+    }
+    data, error = _http_post_json(url, payload, headers, timeout)
+    if error or not isinstance(data, dict):
+        return False, error or "Unexpected Responses API payload"
+    if data.get("error") or data.get("status", "completed") != "completed":
+        return False, "Responses API did not complete"
+    output = data.get("output")
+    for item in output if isinstance(output, list) else ():
+        if not isinstance(item, dict) or item.get("type") != "message":
+            continue
+        content = item.get("content")
+        for part in content if isinstance(content, list) else ():
+            if (
+                isinstance(part, dict)
+                and part.get("type") == "output_text"
+                and isinstance(part.get("text"), str)
+                and part["text"].strip()
+            ):
+                return True, "Received Responses API text"
+    return False, "No Responses API text returned"
+
+
 def _probe_chat_echo(
     base_url: str,
     model_id: str,
@@ -269,8 +313,6 @@ def _probe_chat_echo(
     if detail:
         errors.append(detail)
     joined = "; ".join(err for err in errors if err)
-    return False, joined or (error or "Chat/completions failed")
-
     return False, joined or (error or "Chat/completions failed")
 
 

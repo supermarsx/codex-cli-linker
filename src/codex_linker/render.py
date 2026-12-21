@@ -46,7 +46,7 @@ def build_config_dict(state: LinkerState, args: argparse.Namespace) -> Dict:
 
     Notes
     - Azure defaults to ``wire_api=responses`` unless overridden; other
-      providers use ``args.wire_api`` (default: ``chat``).
+      providers use ``args.wire_api`` (default: ``responses``).
     - ``env_key`` and legacy ``api_key_env_var`` are set for compatibility; the
       actual secret value is never written here.
     - CLI headers and overrides are merged into provider entries.
@@ -126,7 +126,7 @@ def build_config_dict(state: LinkerState, args: argparse.Namespace) -> Dict:
     # Default wire API: Azure uses Responses API unless overridden; others
     # use the Chat Completions API (``chat``) unless a flag is provided.
     default_wire_api = (
-        "responses" if active_pid == "azure" else getattr(args, "wire_api", "chat")
+        "responses" if active_pid == "azure" else getattr(args, "wire_api", "responses")
     )
     cfg["model_providers"][active_pid] = {
         "name": prov_overrides.get("name")
@@ -190,7 +190,9 @@ def build_config_dict(state: LinkerState, args: argparse.Namespace) -> Dict:
         # Merge overrides for this provider id
         override = (getattr(args, "provider_overrides", {}) or {}).get(pid) or {}
         wire_default = (
-            "responses" if pid.lower() == "azure" else getattr(args, "wire_api", "chat")
+            "responses"
+            if pid.lower() == "azure"
+            else getattr(args, "wire_api", "responses")
         )
         cfg["model_providers"][pid] = {
             "name": override.get("name") or name,

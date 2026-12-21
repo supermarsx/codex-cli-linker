@@ -139,7 +139,7 @@ def manage_providers_interactive(args) -> None:
                         "name": PROVIDER_LABELS.get(pid, pid.capitalize()),
                         "base_url": base,
                         "env_key": "",  # local engines generally don't need API keys
-                        "wire_api": "chat",
+                        "wire_api": "responses",
                     }
                     args.provider_overrides = (
                         getattr(args, "provider_overrides", {}) or {}
@@ -392,7 +392,9 @@ def manage_providers_interactive(args) -> None:
                 }
                 df_env = df_env_map.get(pid, f"{pid.upper().replace('-', '_')}_API_KEY")
                 df_wire = ov.get("wire_api") or (
-                    "responses" if pid == "azure" else getattr(args, "wire_api", "chat")
+                    "responses"
+                    if pid == "azure"
+                    else getattr(args, "wire_api", "responses")
                 )
                 df_qp = ov.get("query_params") or (
                     {"api-version": getattr(args, "azure_api_version", "")}
@@ -412,7 +414,7 @@ def manage_providers_interactive(args) -> None:
                     ("Env key", ov.get("env_key", ""), f"Default: {df_env}"),
                     (
                         "Wire API",
-                        ov.get("wire_api", getattr(args, "wire_api", "chat")),
+                        ov.get("wire_api", getattr(args, "wire_api", "responses")),
                         f"Default: {df_wire}",
                     ),
                     (
