@@ -11,7 +11,7 @@ import json
 import getpass
 from pathlib import Path
 
-from .io_safe import AUTH_JSON, atomic_write_with_backup
+from .io_safe import atomic_write_with_backup
 from .ui import ok, warn, err
 from .prompts import prompt_yes_no
 
@@ -31,22 +31,23 @@ def maybe_prompt_openai_key(args, home: Path) -> None:
     ):
         return
 
+    auth_path = home / "auth.json"
     existing_val = ""
-    if AUTH_JSON.exists():
+    if auth_path.exists():
         try:
-            data = json.loads(AUTH_JSON.read_text(encoding="utf-8"))
+            data = json.loads(auth_path.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 existing_val = str(data.get("OPENAI_API_KEY") or "")
         except Exception:
             existing_val = ""
     if existing_val:
         do_update = prompt_yes_no(
-            f"Found existing OPENAI_API_KEY in {AUTH_JSON.name}. Update it?",
+            f"Found existing OPENAI_API_KEY in {auth_path.name}. Update it?",
             default=False,
         )
     else:
         do_update = prompt_yes_no(
-            f"Set OPENAI_API_KEY now in {AUTH_JSON.name}?", default=True
+            f"Set OPENAI_API_KEY now in {auth_path.name}?", default=True
         )
     if not do_update:
         return
@@ -60,16 +61,16 @@ def maybe_prompt_openai_key(args, home: Path) -> None:
         return
     home.mkdir(parents=True, exist_ok=True)
     data = {}
-    if AUTH_JSON.exists():
+    if auth_path.exists():
         try:
-            data = json.loads(AUTH_JSON.read_text(encoding="utf-8"))
+            data = json.loads(auth_path.read_text(encoding="utf-8"))
             if not isinstance(data, dict):
                 data = {}
         except Exception:
             data = {}
     data["OPENAI_API_KEY"] = new_key
-    atomic_write_with_backup(AUTH_JSON, json.dumps(data, indent=2) + "\n")
-    ok(f"Updated {AUTH_JSON} with OPENAI_API_KEY")
+    atomic_write_with_backup(auth_path, json.dumps(data, indent=2) + "\n")
+    ok(f"Updated {auth_path} with OPENAI_API_KEY")
     warn("Never commit this file; it contains a secret.")
 
 

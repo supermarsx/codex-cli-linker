@@ -103,7 +103,7 @@ def maybe_run_update_check(
     Logs results and optionally emits a user-visible report depending on
     verbosity. Network errors are tolerated and only logged.
     """
-    if getattr(args, "no_update_check", False):
+    if getattr(args, "no_update_check", False) or getattr(args, "dry_run", False):
         return
     try:
         result = check_fn(current_version, home, sources=(update_sources or None))

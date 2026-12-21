@@ -28,7 +28,6 @@ from .render import build_config_dict
 from .emit import to_toml
 from .io_safe import (
     CODEX_HOME,
-    AUTH_JSON,
     atomic_write_with_backup,
     delete_all_backups,
     remove_config,
@@ -66,7 +65,6 @@ from .flows import (
     maybe_post_editor_management,
 )
 
-
 # _log_update_sources and _report_update_status are imported from updates_helpers
 
 
@@ -90,6 +88,27 @@ def main():
     ``--dry-run``) skip prompts.
     """
     args = parse_args()
+    if getattr(args, "dry_run", False):
+        incompatible = (
+            "remove_config",
+            "remove_config_no_bak",
+            "delete_all_backups",
+            "set_openai_key",
+            "check_updates",
+            "doctor",
+            "log_file",
+            "log_remote",
+            "guided",
+            "manage_profiles",
+            "manage_mcp",
+        )
+        options = [name for name in incompatible if getattr(args, name, False)]
+        if getattr(args, "keychain", "none") not in (None, "none"):
+            options.append("keychain")
+        if options:
+            switches = ", ".join("--" + name.replace("_", "-") for name in options)
+            err(f"Cannot use --dry-run with {switches}.")
+            raise SystemExit(2)
     mod = sys.modules.get("codex_cli_linker")
     home = Path(os.environ.get("CODEX_HOME", str(CODEX_HOME)))
     if "CODEX_HOME" in os.environ:
@@ -105,7 +124,10 @@ def main():
     if getattr(args, "remove_config", False) or getattr(
         args, "remove_config_no_bak", False
     ):
-        remove_config(getattr(args, "remove_config_no_bak", False))
+        remove_config(
+            getattr(args, "remove_config_no_bak", False),
+            paths=(config_toml, config_json, config_yaml),
+        )
         return
     if args.delete_all_backups:
         delete_all_backups(args.confirm_delete_backups)
@@ -193,10 +215,11 @@ def main():
 
         # Ensure CODEX_HOME exists and write ~/.codex/auth.json with OPENAI_API_KEY
         home.mkdir(parents=True, exist_ok=True)
+        auth_path = home / "auth.json"
         current: dict = {}
-        if AUTH_JSON.exists():
+        if auth_path.exists():
             try:
-                current = json.loads(AUTH_JSON.read_text(encoding="utf-8"))
+                current = json.loads(auth_path.read_text(encoding="utf-8"))
                 if not isinstance(current, dict):
                     current = {}
             except Exception:
@@ -204,9 +227,9 @@ def main():
         current["OPENAI_API_KEY"] = key_val
 
         text = json.dumps(current, indent=2) + "\n"
-        atomic_write_with_backup(AUTH_JSON, text)
-        log_event("openai_key_only", path=str(AUTH_JSON), stored=True)
-        ok(f"Updated {AUTH_JSON} with OPENAI_API_KEY")
+        atomic_write_with_backup(auth_path, text)
+        log_event("openai_key_only", path=str(auth_path), stored=True)
+        ok(f"Updated {auth_path} with OPENAI_API_KEY")
         warn("Never commit this file; it contains a secret.")
         return
     # Hard-disable auto launch regardless of flags

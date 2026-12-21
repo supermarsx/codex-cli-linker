@@ -86,13 +86,18 @@ def test_backup_warn(monkeypatch, tmp_path, capsys):
     p = tmp_path / "f.txt"
     p.write_text("x", encoding="utf-8")
 
-    def fake_replace(self, other):
-        raise RuntimeError("nope")
+    original_open = Path.open
 
-    monkeypatch.setattr(Path, "replace", fake_replace)
-    cli.backup(p)
-    out = capsys.readouterr().out
-    assert "Backup failed" in out
+    def fake_open(self, mode="r", *args, **kwargs):
+        if self == p and mode == "rb":
+            raise OSError("fixture: backup source failed")
+        return original_open(self, mode, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", fake_open)
+    assert cli.backup(p) is None
+    assert p.read_text(encoding="utf-8") == "x"
+    assert not list(tmp_path.glob("*.bak"))
+    assert "Backup failed" in capsys.readouterr().out
 
 
 def test_build_cfg_azure_queryparams():

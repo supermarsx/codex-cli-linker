@@ -16,6 +16,7 @@ crash diagnostics.
 from __future__ import annotations
 
 import json
+import tempfile
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -177,7 +178,7 @@ def _probe_base_url(
     Returns ``(True, 'HTTP <status>')`` on any HTTP response, including 4xx/5xx,
     and ``(False, <error>)`` on transport failures.
     """
-    req = urllib.request.Request(base_url, headers=headers)
+    req = _doctor_request(base_url, headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             status = getattr(resp, "status", getattr(resp, "code", 0))
@@ -399,28 +400,30 @@ def _probe_filesystem(home: Path, targets: Sequence[Path]) -> Tuple[bool, str]:
 
     Creates and removes small marker files to verify permissions.
     """
-    temp_files: List[Path] = []
+    directories = {home, *(target.parent for target in targets if target)}
     try:
-        home.mkdir(parents=True, exist_ok=True)
-        tmp = home / ".doctor_write_test"
-        tmp.write_text("ok", encoding="utf-8")
-        temp_files.append(tmp)
-        for target in targets:
-            if not target:
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            marker = target.parent / f".{target.name}.doctor"
-            marker.write_text("ok", encoding="utf-8")
-            temp_files.append(marker)
+        for directory in directories:
+            directory.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                prefix=".linker-doctor-", dir=directory
+            ) as marker:
+                marker.write(b"ok")
+                marker.flush()
         return True, f"Writable: {home}"
-    except Exception as exc:
+    except OSError as exc:
         return False, str(exc)
-    finally:
-        for file in temp_files:
-            try:
-                file.unlink()
-            except Exception:
-                pass
+
+
+def _doctor_request(url, headers, data=None):
+    """Attach authorization to only the immediate request, not redirects."""
+    request = urllib.request.Request(url, data=data)
+    sensitive = {"authorization", "proxy-authorization", "api-key", "x-api-key"}
+    for name, value in (headers or {}).items():
+        if name.lower() in sensitive:
+            request.add_unredirected_header(name, value)
+        else:
+            request.add_header(name, value)
+    return request
 
 
 def _http_get_json(
@@ -429,7 +432,7 @@ def _http_get_json(
     timeout: float,
 ) -> Tuple[Optional[dict], Optional[str]]:
     """HTTP GET helper returning ``(data, error)`` with short timeout."""
-    req = urllib.request.Request(url, headers=headers or {})
+    req = _doctor_request(url, headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read().decode("utf-8", errors="ignore")
@@ -453,7 +456,7 @@ def _http_post_json(
     """HTTP POST helper returning ``(data, error)`` with short timeout."""
     data = json.dumps(payload).encode("utf-8")
     req_headers = {"Content-Type": "application/json", **(headers or {})}
-    req = urllib.request.Request(url, data=data, headers=req_headers)
+    req = _doctor_request(url, req_headers, data=data)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read().decode("utf-8", errors="ignore")

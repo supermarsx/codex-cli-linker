@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Development · Codex CLI Linker</title><link rel="stylesheet" href="style.css"><script defer src="search.js"></script></head>
+<body><a class="skip" href="#content">Skip to content</a><header><a href="index.html">Codex CLI Linker</a> · Handbook</header>
+<div class="layout"><aside><label for="search">Search the handbook</label><input id="search" type="search" autocomplete="off"><ul id="results" aria-label="Search results" aria-live="polite"></ul><nav aria-label="Handbook pages"><a href="index.html">Get started</a><a href="providers.html">Servers &amp; models</a><a href="configuration.html">Configuration</a><a href="diagnostics.html">Troubleshooting</a><a href="development.html" aria-current="page">Development</a></nav></aside>
+<main id="content"><h1>Development</h1><pre><code>python -m pip install -e '.[dev]'
+python -m pytest
+python -m ruff check .
+python -m black --check .</code></pre><p>Use a disposable home and mocked or loopback providers in tests. Native release validation should build and smoke-test each advertised target. Check the <a href='https://github.com/supermarsx/codex-cli-linker/blob/main/spec.md'>design spec</a> for intended behavior, not a feature guarantee.</p><h2>Source map</h2><p><code>src/codex_linker</code> contains the CLI, provider/model flows, emitters, diagnostics and file management. The top-level Python file is a compatibility launcher.</p><footer><a href="https://github.com/supermarsx/codex-cli-linker">Source code and issue tracker</a></footer></main></div></body></html>

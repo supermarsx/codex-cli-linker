@@ -31,23 +31,37 @@ def merge_config_defaults(
     - ``defaults``: A Namespace representing parser defaults for comparison.
 
     Behavior
-    - When ``args.config_url`` is set, fetches JSON and copies top-level keys
-      into ``args`` only when ``args.<key> == defaults.<key>`` (i.e., option
-      not set by user or other sources). If ``args._explicit`` is present,
-      adds the key to it for traceability.
-    - Logs a warning on fetch/parse failure; otherwise silent.
+    Only allow typed preferences. Remote defaults may make the output more
+    restrictive but cannot choose endpoints, credentials, file operations,
+    nested structures, or weaker approval/sandbox settings. Explicit options
+    always win, even when their value equals the parser default.
     """
     if not getattr(args, "config_url", None):
         return
-    data, err = http_get_json(args.config_url)
-    if not data or not isinstance(data, dict):
-        warn(f"Failed to fetch config defaults from {args.config_url}: {err}")
+    data, _ = http_get_json(args.config_url)
+    if not isinstance(data, dict):
+        warn("Failed to fetch config defaults as a JSON object.")
         return
-    for k, v in data.items():
-        if hasattr(args, k) and getattr(args, k) == getattr(defaults, k):
-            setattr(args, k, v)
-            if hasattr(args, "_explicit"):
-                args._explicit.add(k)
+    specified = getattr(args, "_explicit", set())
+    allowed = {
+        "model": lambda v: isinstance(v, str) and bool(v.strip()) and len(v) <= 256,
+        "model_context_window": lambda v: type(v) is int and v > 0,
+        "approval_policy": lambda v: v == "untrusted",
+        "sandbox_mode": lambda v: v == "read-only",
+        "reasoning_effort": lambda v: v
+        in ("none", "minimal", "low", "medium", "high", "xhigh"),
+        "verbosity": lambda v: v in ("low", "medium", "high"),
+    }
+    ignored = 0
+    for key, value in data.items():
+        valid = allowed.get(key)
+        if valid is None or not valid(value):
+            ignored += 1
+        elif key not in specified and getattr(args, key) == getattr(defaults, key):
+            setattr(args, key, value)
+            specified.add(key)
+    if ignored:
+        warn(f"Ignored {ignored} unsupported or invalid remote default(s).")
 
 
 def apply_saved_state(

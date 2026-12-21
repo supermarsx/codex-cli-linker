@@ -87,14 +87,6 @@ def set_profile_and_api_key(args, state) -> None:
     else:
         state.profile = args.profile or state.profile or state.provider
     state.api_key = args.api_key or state.api_key or "sk-local"
-    if args.api_key and args.keychain and args.keychain != "none":
-        success = store_api_key_in_keychain(args.keychain, state.env_key, args.api_key)
-        log_event(
-            "keychain_store",
-            provider=state.provider,
-            path=state.env_key,
-            error_type=None if success else "store_failed",
-        )
     if "env_key_name" in getattr(args, "_explicit", set()):
         state.env_key = args.env_key_name
     else:
@@ -111,6 +103,15 @@ def set_profile_and_api_key(args, state) -> None:
         }
         if not state.env_key or state.env_key == "NULLKEY":
             state.env_key = default_envs.get(state.provider, state.env_key or "NULLKEY")
+
+    if args.api_key and args.keychain and args.keychain != "none":
+        success = store_api_key_in_keychain(args.keychain, state.env_key, args.api_key)
+        log_event(
+            "keychain_store",
+            provider=state.provider,
+            path=state.env_key,
+            error_type=None if success else "store_failed",
+        )
 
 
 def maybe_prompt_and_store_openai_key(args, home) -> None:
