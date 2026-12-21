@@ -1,0 +1,2 @@
+include license.md readme.md codex-cli-linker.py Dockerfile docker-compose.yml
+recursive-include scripts/ci *.py

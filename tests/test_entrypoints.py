@@ -1,64 +1,43 @@
+import importlib
+import os
+import subprocess
 import sys
-from types import ModuleType
+from pathlib import Path
 
 
-def load_pkg_init():
-    # Import the installed package from src via normal import hooks
-    import importlib
-
-    return importlib.import_module("codex_linker")
-
-
-def test_pkg_main_uses_shim_when_available(monkeypatch):
-    pkg = load_pkg_init()
-    # Make shutil.which return a dummy path
-    monkeypatch.setattr(pkg, "shutil", pkg.shutil)
-    monkeypatch.setattr(pkg.shutil, "which", lambda name: "/tmp/codex-cli-linker.py")
-    # Monkeypatch subprocess.call to avoid executing
-    called = {}
-
-    def fake_call(argv):
-        called["args"] = argv
-        return 123
-
-    monkeypatch.setattr(pkg.subprocess, "call", fake_call)
-    rc = pkg.main()
-    assert rc == 123
-    assert called["args"][0] == sys.executable
-
-
-def test_pkg_main_import_fallback(monkeypatch):
-    pkg = load_pkg_init()
-    # Force which to return None
-    monkeypatch.setattr(pkg.shutil, "which", lambda name: None)
-    # Provide a fake codex_cli_linker module with a main()
-    fake = ModuleType("codex_cli_linker")
-
-    ran = {}
-
-    def fake_main():
-        ran["ok"] = True
-
-    fake.main = fake_main  # type: ignore[attr-defined]
-    sys.modules["codex_cli_linker"] = fake
-    rc = pkg.main()
-    assert rc == 0 and ran.get("ok")
+def test_pkg_main_does_not_depend_on_legacy_shim(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from codex_linker import main; raise SystemExit(main())",
+            "--help",
+        ],
+        env={
+            **os.environ,
+            "PYTHONPATH": str(root / "src"),
+            "CODEX_HOME": str(tmp_path),
+        },
+        cwd=tmp_path,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=5,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert "--dry-run" in result.stdout
+    assert not list(tmp_path.iterdir())
 
 
-def test_pkg_main_error(monkeypatch, capsys):
-    pkg = load_pkg_init()
-    # Force which to return None and remove any importable fallback
-    monkeypatch.setattr(pkg.shutil, "which", lambda name: None)
-    sys.modules.pop("codex_cli_linker", None)
-    rc = pkg.main()
-    err = capsys.readouterr().err
-    assert rc == 1 and "entry not found" in err
+def test_pkg_main_propagates_cli_exit_code(monkeypatch, tmp_path):
+    pkg = importlib.import_module("codex_linker")
+    flow = importlib.import_module("codex_linker.main_flow")
+    monkeypatch.setattr(flow, "main", lambda: 2)
+    assert pkg.main() == 2
 
 
 def test_cli_facade_exports():
-    # Ensure cli facade exposes impl.main symbol
-    import importlib
-
     impl = importlib.import_module("codex_linker.impl")
     cli = importlib.import_module("codex_linker.cli")
     assert cli.main is impl.main

@@ -1,5 +1,10 @@
 [build-system]
-requires = ["setuptools>=61", "wheel"]
+requires = [
+  "setuptools==84.2.1; python_version >= '3.10'",
+  "setuptools>=61; python_version < '3.10'",
+  "wheel==0.48.0; python_version >= '3.10'",
+  "wheel; python_version < '3.10'",
+]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,17 +12,20 @@ name = "codex-cli-linker"
 version = "0.2.0"
 description = "Simple CLI that links Codex configuration to local servers"
 readme = "readme.md"
-license = "MIT"
+license = {text = "MIT"}
 authors = [{name = "Mariana"}]
 requires-python = ">=3.8"
 
 [project.optional-dependencies]
 dev = [
-  "black==24.10.0",
-  "pytest",
-  "pytest-cov",
-  "pytest-timeout",
-  "ruff",
+  "black==26.12.0; python_version >= '3.10'",
+  "black; python_version < '3.10'",
+  "pytest==9.2.0; python_version >= '3.10'",
+  "pytest; python_version < '3.10'",
+  "pytest-cov==7.1.0; python_version >= '3.10'",
+  "pytest-cov; python_version < '3.10'",
+  "pytest-timeout==2.4.0",
+  "ruff==0.17.8",
 ]
 
 [tool.setuptools]
@@ -25,6 +33,9 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"share/licenses/codex-cli-linker" = ["license.md"]
 
 [project.scripts]
 codex-cli-linker = "codex_linker:main"
@@ -37,6 +48,8 @@ testpaths = ["tests"]
 line-length = 100
 
 [tool.ruff.lint]
+# Preserve the legacy Ruff default lint scope under newer Ruff releases.
+select = ["E4", "E7", "E9", "F"]
 # E402: module level import not at top of file
 # Many modules intentionally place __future__ imports before the module docstring
 # or include small top-level strings for help text. Ignore E402 to reduce noise.
