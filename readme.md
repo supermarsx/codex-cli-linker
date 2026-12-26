@@ -11,6 +11,8 @@ Create a Codex CLI configuration for a compatible model server you control. Link
 
 ## Quick start
 
+> **Published build warning:** PyPI and GitHub Releases currently offer 0.2.0, which predates the dry-run safety and Python wheel entry-point fixes on main. Do not rely on 0.2.0’s dry run when using options that change files. If testing it, use a disposable `CODEX_HOME` with no real credentials or existing configuration.
+
 1. Start a compatible server, such as LM Studio or Ollama.
 2. Install Linker with `pipx install codex-cli-linker`, or choose an asset from [Releases](https://github.com/supermarsx/codex-cli-linker/releases).
 3. Preview for a known endpoint and model:
