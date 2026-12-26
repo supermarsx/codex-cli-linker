@@ -1,20 +1,46 @@
 class CodexCliLinker < Formula
-  include Language::Python::Virtualenv
-
-  desc "CLI tool to link and manage third-party LLMs for Codex CLI"
+  desc "Configure Codex CLI for a compatible model server"
   homepage "https://github.com/supermarsx/codex-cli-linker"
-  url "https://github.com/supermarsx/codex-cli-linker/archive/refs/tags/v0.1.3.tar.gz"
-  sha256 "8777e3a88c53eb72d6a4db5a150ef1ac88aaa7e747b412a23ee5f644686bfd3a"
+  version "26.5"
   license "MIT"
-  head "https://github.com/supermarsx/codex-cli-linker.git", branch: "main"
 
-  depends_on "python@3.11"
+  livecheck do
+    url :stable
+    strategy :github_latest
+    regex(/^v?(\d{2}\.\d+)$/i)
+  end
+
+  on_macos do
+    on_arm do
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-macos-arm64", using: NoUnzipCurlDownloadStrategy
+      sha256 "656ab42597b8dd12f1d3dbab9ba924ec1a461156c45f778ad2f75da1f450487c"
+    end
+
+    on_intel do
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-macos-x64", using: NoUnzipCurlDownloadStrategy
+      sha256 "5f10cacc37976146aa89e6ddce7f2142443b0bc6efc066f3949a2feb78468a2a"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-linux-arm64", using: NoUnzipCurlDownloadStrategy
+      sha256 "d2323cc1021cbec1205e15c1171670538793e7002f81b0534262d3ee29b48a19"
+    end
+
+    on_intel do
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-linux-x64", using: NoUnzipCurlDownloadStrategy
+      sha256 "421295210a140773a5a6f7312e96f3acfe71c7ae3ad24204a661a15759e9d032"
+    end
+  end
 
   def install
-    virtualenv_install_with_resources
+    platform = OS.mac? ? "macos" : "linux"
+    arch = Hardware::CPU.arm? ? "arm64" : "x64"
+    bin.install "codex-cli-linker-#{platform}-#{arch}" => "codex-cli-linker"
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/codex-cli-linker --version")
+    assert_equal version.to_s, shell_output("#{bin}/codex-cli-linker --version").strip
   end
 end

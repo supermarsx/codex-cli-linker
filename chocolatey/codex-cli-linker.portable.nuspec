@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2011/08/nuspec.xsd">
+  <metadata>
+    <id>codex-cli-linker.portable</id>
+    <version>26.5.0</version>
+    <title>Codex CLI Linker (Portable)</title>
+    <authors>supermarsx</authors>
+    <projectUrl>https://github.com/supermarsx/codex-cli-linker</projectUrl>
+    <packageSourceUrl>https://github.com/supermarsx/codex-cli-linker/tree/main/chocolatey</packageSourceUrl>
+    <licenseUrl>https://github.com/supermarsx/codex-cli-linker/blob/v26.5/license.md</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <description>Tools for creating a Codex CLI configuration for compatible model servers. This package installs the Linker executable only.</description>
+    <tags>cli codex portable</tags>
+    <releaseNotes>https://github.com/supermarsx/codex-cli-linker/releases/tag/v26.5</releaseNotes>
+  </metadata>
+  <files>
+    <file src="tools\chocolateyInstall.ps1" target="tools" />
+  </files>
+</package>

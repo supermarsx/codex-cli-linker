@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+PackageIdentifier: supermarsx.CodexCLILinker
+PackageVersion: "26.5"
+InstallerType: portable
+Commands:
+- codex-cli-linker
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-windows-x64.exe
+  InstallerSha256: 51EB2E4DE609FF60073A74D1BE5655223BF2D1FDFB776425294571617C4334B8
+- Architecture: arm64
+  InstallerUrl: https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-windows-arm64.exe
+  InstallerSha256: CDE8A285DC21D4FCC91468BA9DE666FD84B940C270B1AACCBA7E2F3A7E99987B
+ManifestType: installer
+ManifestVersion: 1.6.0
