@@ -25,4 +25,4 @@ Replace the example model ID before use. Start with a separate `CODEX_HOME` if y
 
 ## Learn more
 
-[Handbook](https://supermarsx.github.io/codex-cli-linker/) · [Configuration](https://supermarsx.github.io/codex-cli-linker/configuration.html) · [Troubleshooting](https://supermarsx.github.io/codex-cli-linker/diagnostics.html) · [Contributing](contributing.md) · [Security](security.md)
+[Handbook](https://supermarsx.github.io/codex-cli-linker/site/) · [Configuration](https://supermarsx.github.io/codex-cli-linker/site/configuration.html) · [Troubleshooting](https://supermarsx.github.io/codex-cli-linker/site/diagnostics.html) · [Contributing](contributing.md) · [Security](security.md)
