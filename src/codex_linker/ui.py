@@ -82,24 +82,36 @@ def banner() -> None:
     print(c(art, CYAN))
 
 
+def _status(symbol: str, fallback: str, color: str, msg: str) -> None:
+    """Keep status messages printable on redirected legacy consoles."""
+    encoding = getattr(sys.stdout, "encoding", None)
+    if encoding:
+        try:
+            symbol.encode(encoding)
+        except UnicodeEncodeError:
+            symbol = fallback
+        msg = msg.encode(encoding, errors="backslashreplace").decode(encoding)
+    print(c(f"{symbol} ", color) + msg)
+
+
 def info(msg: str) -> None:
-    """Print an informational message prefixed with "ℹ"."""
-    print(c("ℹ ", BLUE) + msg)
+    """Print an informational message."""
+    _status("ℹ", "i", BLUE, msg)
 
 
 def ok(msg: str) -> None:
-    """Print a success message prefixed with "✓"."""
-    print(c("✓ ", GREEN) + msg)
+    """Print a success message."""
+    _status("✓", "+", GREEN, msg)
 
 
 def warn(msg: str) -> None:
-    """Print a warning message prefixed with "!"."""
-    print(c("! ", YELLOW) + msg)
+    """Print a warning message."""
+    _status("!", "!", YELLOW, msg)
 
 
 def err(msg: str) -> None:
-    """Print an error message prefixed with "✗"."""
-    print(c("✗ ", RED) + msg)
+    """Print an error message."""
+    _status("✗", "x", RED, msg)
 
 
 __all__ = [
