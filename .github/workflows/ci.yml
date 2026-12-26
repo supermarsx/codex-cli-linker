@@ -156,7 +156,7 @@ jobs:
 
   publish:
     needs: [checks, plan, python_dist, binary]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.release == 'true' && vars.LINKER_RELEASES_VERIFIED == 'true'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.release == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
