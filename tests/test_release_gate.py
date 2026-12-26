@@ -60,3 +60,22 @@ def test_missing_native_artifact_cannot_stage(tmp_path, packages):
     with pytest.raises(ValueError, match="Incorrect package inventory"):
         gate.stage(packages, tmp_path / "out", "0.2.1")
     assert not (tmp_path / "out").exists()
+
+
+def test_calendar_allocation_and_stamping(tmp_path):
+    base = "base"
+    rows = [
+        "third 1798761600",
+        "second 1767225600",
+        "first 1767225600",
+        "base 1767225600",
+    ]
+    assert gate.allocate(rows[2:], base) == "26.1"
+    assert gate.allocate(rows[1:], base) == "26.2"
+    assert gate.allocate(rows, base) == "27.1"
+    with pytest.raises(ValueError):
+        gate.allocate(rows, "missing")
+    project = tmp_path / "pyproject.toml"
+    project.write_text('[project]\nname = "codex-cli-linker"\nversion = "0.2.0"\n')
+    gate.stamp(project, "26.1")
+    assert gate.package_version(project.read_text()) == "26.1"

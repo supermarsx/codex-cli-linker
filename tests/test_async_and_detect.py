@@ -19,18 +19,28 @@ def load_cli():
 def test_log_remote_async_in_subprocess():
     # Exercise async buffered handler by running in a clean subprocess
     code = (
-        "import sys; from codex_linker import impl as I;\n"
-        "I.configure_logging(False,None,False,'http://example.com', log_level='info');\n"
-        "I.log_event('subproc_test', provider='lmstudio');\n"
+        "import logging, threading\n"
+        "from logging.handlers import HTTPHandler\n"
+        "from codex_linker import impl as I\n"
+        "caller = threading.get_ident()\n"
+        "records = []\n"
+        "def record(self, entry):\n"
+        "    if getattr(entry, 'event', None) == 'subproc_test':\n"
+        "        records.append(threading.get_ident())\n"
+        "HTTPHandler.emit = record\n"
+        "I.configure_logging(False,None,False,'http://example.invalid', log_level='info')\n"
+        "I.log_event('subproc_test', provider='fixture')\n"
+        "logging.shutdown()\n"
+        "assert len(records) == 1 and records[0] != caller\n"
     )
     import os
 
     repo_src = str(Path(__file__).resolve().parents[1] / "src")
-    env = os.environ.copy()
-    env["PYTHONPATH"] = repo_src + (
-        os.pathsep + env["PYTHONPATH"] if "PYTHONPATH" in env else ""
-    )
-    res = subprocess.run([sys.executable, "-c", code], env=env)
+    env = {
+        key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR") if key in os.environ
+    }
+    env["PYTHONPATH"] = repo_src
+    res = subprocess.run([sys.executable, "-c", code], env=env, timeout=5)
     assert res.returncode == 0
 
 

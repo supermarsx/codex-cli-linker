@@ -37,6 +37,7 @@ def test_open_config_prints_vscode_command(monkeypatch, tmp_path, capsys):
         "argv",
         [
             "codex-cli-linker.py",
+            "--no-update-check",
             "--auto",
             "--model-index",
             "0",
@@ -59,6 +60,7 @@ def test_open_config_prints_insiders_command(monkeypatch, tmp_path, capsys):
         "argv",
         [
             "codex-cli-linker.py",
+            "--no-update-check",
             "--auto",
             "--model-index",
             "0",

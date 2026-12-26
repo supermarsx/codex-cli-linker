@@ -150,6 +150,7 @@ def test_main_non_dry_run_writes_and_summary(monkeypatch, tmp_path, capsys):
         "argv",
         [
             "codex-cli-linker.py",
+            "--no-update-check",
             "--auto",
             "--model-index",
             "0",
@@ -185,15 +186,27 @@ def test_configure_logging_file_and_remote_error(tmp_path, monkeypatch):
 
     # remote handler error (subprocess to hit async path)
     code = (
-        "import os,sys; from codex_linker import impl as I; from logging.handlers import HTTPHandler;\n"
-        "orig=HTTPHandler.emit; HTTPHandler.emit=lambda self, rec: (_ for _ in ()).throw(Exception('boom'));\n"
-        "I.configure_logging(False,None,False,'http://example.com', log_level='info'); I.log_event('x');\n"
-        "HTTPHandler.emit=orig\n"
+        "import logging, threading\n"
+        "from codex_linker import impl as I\n"
+        "from logging.handlers import HTTPHandler\n"
+        "caller = threading.get_ident()\n"
+        "seen = []\n"
+        "def fail(self, entry):\n"
+        "    if getattr(entry, 'event', None) == 'failure_fixture':\n"
+        "        seen.append(threading.get_ident())\n"
+        "        raise OSError('synthetic HTTP sink failure')\n"
+        "HTTPHandler.emit = fail\n"
+        "I.configure_logging(False,None,False,'http://example.invalid', log_level='info')\n"
+        "I.log_event('failure_fixture')\n"
+        "logging.shutdown()\n"
+        "assert len(seen) == 1 and seen[0] != caller\n"
     )
-    env = os.environ.copy()
-    env.pop("PYTEST_CURRENT_TEST", None)  # ensure async path
+    env = {
+        key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR") if key in os.environ
+    }
+    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
     proc = cli.subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, env=env
+        [sys.executable, "-c", code], capture_output=True, env=env, timeout=5
     )
     assert proc.returncode == 0
 
@@ -246,6 +259,7 @@ def test_workspace_state_override(monkeypatch, tmp_path, capsys):
         [
             "codex-cli-linker.py",
             "--workspace-state",
+            "--no-update-check",
             "--auto",
             "--model-index",
             "0",

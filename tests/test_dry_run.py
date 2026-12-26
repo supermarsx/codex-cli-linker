@@ -33,6 +33,7 @@ def test_dry_run_prints_and_writes_nothing(monkeypatch, tmp_path, capsys):
             "1",
         ],
     )
+    monkeypatch.setattr(cli, "list_models", lambda base: ["foo"])
     # Avoid noisy screen clearing/banner
     monkeypatch.setattr(cli, "clear_screen", lambda: None)
     monkeypatch.setattr(cli, "banner", lambda: None)

@@ -364,6 +364,7 @@ def test_non_dry_run_writes_files(monkeypatch, tmp_path):
         "argv",
         [
             "codex-cli-linker.py",
+            "--no-update-check",
             "--auto",
             "--model-index",
             "0",
