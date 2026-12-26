@@ -90,11 +90,24 @@ def test_try_auto_context_window_nested(monkeypatch):
 
 
 def test_main_yes_errors(monkeypatch, capsys):
+    import urllib.error
+    import urllib.request
+
     cli = load_cli()
+
+    def unavailable(*_args, **_kwargs):
+        raise urllib.error.URLError("fixture endpoint unavailable")
+
+    monkeypatch.setattr(urllib.request, "urlopen", unavailable)
     # Missing base-url when not auto
     monkeypatch.setattr(cli, "clear_screen", lambda: None)
     monkeypatch.setattr(cli, "banner", lambda: None)
-    monkeypatch.setattr(sys, "argv", ["codex-cli-linker.py", "--yes"], raising=False)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["codex-cli-linker.py", "--yes", "--no-update-check"],
+        raising=False,
+    )
     try:
         cli.main()
     except SystemExit as e:
@@ -103,7 +116,10 @@ def test_main_yes_errors(monkeypatch, capsys):
     # Missing model with --yes (auto but no model/model-index)
     monkeypatch.setattr(cli, "detect_base_url", lambda: cli.DEFAULT_LMSTUDIO)
     monkeypatch.setattr(
-        sys, "argv", ["codex-cli-linker.py", "--yes", "--auto"], raising=False
+        sys,
+        "argv",
+        ["codex-cli-linker.py", "--yes", "--auto", "--no-update-check"],
+        raising=False,
     )
     try:
         cli.main()
