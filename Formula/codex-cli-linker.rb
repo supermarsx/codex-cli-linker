@@ -1,7 +1,7 @@
 class CodexCliLinker < Formula
   desc "Configure Codex CLI for a compatible model server"
   homepage "https://github.com/supermarsx/codex-cli-linker"
-  version "26.5"
+  version "26.8"
   license "MIT"
 
   livecheck do
@@ -12,25 +12,25 @@ class CodexCliLinker < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-macos-arm64", using: NoUnzipCurlDownloadStrategy
-      sha256 "656ab42597b8dd12f1d3dbab9ba924ec1a461156c45f778ad2f75da1f450487c"
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-macos-arm64", using: NoUnzipCurlDownloadStrategy
+      sha256 "f5c54aa1c22e6ddb59097e71a1d319902b3d9859e5092412d18689f73b117052"
     end
 
     on_intel do
-      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-macos-x64", using: NoUnzipCurlDownloadStrategy
-      sha256 "5f10cacc37976146aa89e6ddce7f2142443b0bc6efc066f3949a2feb78468a2a"
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-macos-x64", using: NoUnzipCurlDownloadStrategy
+      sha256 "f94cf084405d380ceb5c088ad1228c82df84824f3b9a46340c5a7ffc20129ae9"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-linux-arm64", using: NoUnzipCurlDownloadStrategy
-      sha256 "d2323cc1021cbec1205e15c1171670538793e7002f81b0534262d3ee29b48a19"
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-linux-arm64", using: NoUnzipCurlDownloadStrategy
+      sha256 "6110b4913895e7bbb4a1a5c6e50fd988084a3cdd191653d635a852460dffcdfa"
     end
 
     on_intel do
-      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-linux-x64", using: NoUnzipCurlDownloadStrategy
-      sha256 "421295210a140773a5a6f7312e96f3acfe71c7ae3ad24204a661a15759e9d032"
+      url "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-linux-x64", using: NoUnzipCurlDownloadStrategy
+      sha256 "1afd38adce6e2be8db0f40db6eace936c7a02e8a1f8f8cf88a930fc8d71c4116"
     end
   end
 

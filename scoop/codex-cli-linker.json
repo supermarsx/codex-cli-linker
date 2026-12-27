@@ -1,12 +1,12 @@
 {
-  "version": "26.5",
+  "version": "26.8",
   "description": "Configure Codex CLI for a compatible model server",
   "homepage": "https://github.com/supermarsx/codex-cli-linker",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-windows-x64.exe",
-      "hash": "51eb2e4de609ff60073a74d1be5655223bf2d1fdfb776425294571617c4334b8",
+      "url": "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-windows-x64.exe",
+      "hash": "e07d5b1027f0002174f2db99000b3164a5d1882b044098c636d463e69f50a8ad",
       "bin": [
         [
           "codex-cli-linker-windows-x64.exe",
@@ -15,8 +15,8 @@
       ]
     },
     "arm64": {
-      "url": "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.5/codex-cli-linker-windows-arm64.exe",
-      "hash": "cde8a285dc21d4fcc91468ba9de666fd84b940c270b1aaccba7e2f3a7e99987b",
+      "url": "https://github.com/supermarsx/codex-cli-linker/releases/download/v26.8/codex-cli-linker-windows-arm64.exe",
+      "hash": "f2c32b1621283a52e3981ae2d85790df72460e66152c87da2c237e12cd1b2420",
       "bin": [
         [
           "codex-cli-linker-windows-arm64.exe",

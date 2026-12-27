@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
 PackageIdentifier: supermarsx.CodexCLILinker
-PackageVersion: "26.5"
+PackageVersion: "26.8"
 PackageLocale: en-US
 Publisher: supermarsx
 PublisherUrl: https://github.com/supermarsx
 PackageName: Codex CLI Linker
 PackageUrl: https://github.com/supermarsx/codex-cli-linker
 License: MIT
-LicenseUrl: https://github.com/supermarsx/codex-cli-linker/blob/v26.5/license.md
+LicenseUrl: https://github.com/supermarsx/codex-cli-linker/blob/v26.8/license.md
 ShortDescription: Create Codex CLI configuration for compatible model servers.
-ReleaseNotesUrl: https://github.com/supermarsx/codex-cli-linker/releases/tag/v26.5
+ReleaseNotesUrl: https://github.com/supermarsx/codex-cli-linker/releases/tag/v26.8
 ManifestType: defaultLocale
 ManifestVersion: 1.6.0
