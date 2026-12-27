@@ -35,13 +35,20 @@ def packages(tmp_path):
         "codex_cli_linker-0.2.1.tar.gz",
     ]:
         (python / filename).write_text(filename, encoding="utf-8")
+    distro = source / "linux-dist"
+    distro.mkdir()
+    for filename in [
+        "codex-cli-linker_0.2.1_all.deb",
+        "codex-cli-linker-0.2.1-1.noarch.rpm",
+    ]:
+        (distro / filename).write_text(filename, encoding="utf-8")
     return source
 
 
 def test_manifest_and_receipt_require_all_exact_digests(tmp_path, packages):
     out = tmp_path / "out"
     gate.stage(packages, out, "0.2.1")
-    assert len(list(out.iterdir())) == 9
+    assert len(list(out.iterdir())) == 11
     assets = [
         {"name": p.name, "size": p.stat().st_size, "digest": "sha256:" + gate.digest(p)}
         for p in out.iterdir()
@@ -79,3 +86,10 @@ def test_calendar_allocation_and_stamping(tmp_path):
     project.write_text('[project]\nname = "codex-cli-linker"\nversion = "0.2.0"\n')
     gate.stamp(project, "26.1")
     assert gate.package_version(project.read_text()) == "26.1"
+
+
+def test_missing_distro_package_cannot_stage(tmp_path, packages):
+    (packages / "linux-dist" / "codex-cli-linker_0.2.1_all.deb").unlink()
+    with pytest.raises(ValueError, match="Incorrect package inventory"):
+        gate.stage(packages, tmp_path / "out", "0.2.1")
+    assert not (tmp_path / "out").exists()

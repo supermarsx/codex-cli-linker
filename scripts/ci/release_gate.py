@@ -75,6 +75,10 @@ def stage(source, destination, version):
         f"codex_cli_linker-{version}-py3-none-any.whl",
         f"codex_cli_linker-{version}.tar.gz",
     }
+    expected["linux-dist"] = {
+        f"codex-cli-linker_{version}_all.deb",
+        f"codex-cli-linker-{version}-1.noarch.rpm",
+    }
     if {p.name for p in source.iterdir()} != set(expected):
         raise ValueError("Artifact groups do not match the release matrix")
     files = []

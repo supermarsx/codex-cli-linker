@@ -100,6 +100,56 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
+  linux_dist:
+    needs: [plan, python_dist]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: python-dist
+      - name: Install RPM build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm cpio
+      - name: Package the exact wheel and inspect both archives
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheel="python-dist/codex_cli_linker-${VERSION}-py3-none-any.whl"
+          checksum="$(sha256sum "$wheel" | cut -d ' ' -f 1)"
+          python packaging/linux_wheel_release.py --version "$VERSION" --wheel "$wheel" --sha256 "$checksum" --format both --out linux-dist
+          deb="linux-dist/codex-cli-linker_${VERSION}_all.deb"
+          rpm="linux-dist/codex-cli-linker-${VERSION}-1.noarch.rpm"
+          test "$(dpkg-deb -f "$deb" Architecture)" = all
+          test "$(dpkg-deb -f "$deb" Version)" = "$VERSION"
+          test "$(rpm -qp --queryformat '%{ARCH}' "$rpm")" = noarch
+          test "$(rpm -qp --queryformat '%{VERSION}' "$rpm")" = "$VERSION"
+          dpkg-deb -x "$deb" deb-check
+          test -x deb-check/usr/bin/codex-cli-linker
+          rpm -qpl "$rpm" > rpm-files.txt
+          grep -Fx /usr/bin/codex-cli-linker rpm-files.txt
+          grep -Fx /usr/lib/codex-cli-linker/codex_linker/__init__.py rpm-files.txt
+          mkdir rpm-check
+          rpm2cpio "$rpm" | (cd rpm-check && cpio -id --quiet)
+          cmp deb-check/usr/bin/codex-cli-linker rpm-check/usr/bin/codex-cli-linker
+          diff -r deb-check/usr/lib/codex-cli-linker rpm-check/usr/lib/codex-cli-linker
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-dist
+          path: linux-dist/*
+          if-no-files-found: error
+
   binary:
     needs: plan
     if: github.ref == 'refs/heads/main'
@@ -155,7 +205,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [checks, plan, python_dist, binary]
+    needs: [checks, plan, python_dist, binary, linux_dist]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.plan.outputs.release == 'true'
     runs-on: ubuntu-24.04
     permissions:
@@ -175,6 +225,10 @@ jobs:
         with:
           name: python-dist
           path: artifacts/python-dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-dist
+          path: artifacts/linux-dist
       - env:
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
